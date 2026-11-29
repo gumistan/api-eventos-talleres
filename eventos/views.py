@@ -21,20 +21,24 @@ class EventoViewSet(viewsets.ModelViewSet):
     @action(detail=True)
     def inscritos(self, request, pk=None):
         evento = self.get_object()
-        asistentes = Asistente.objects.filter(inscripciones__evento=evento)
-        return Response(AsistenteSerializer(asistentes, many=True).data)
+        asistentes = Asistente.objects.filter(inscripciones__evento=evento).order_by("nombre")
+        pagina = self.paginate_queryset(asistentes)
+        serializer = AsistenteSerializer(pagina, many=True)
+        return self.get_paginated_response(serializer.data)
 
 class AsistenteViewSet(viewsets.ModelViewSet):
     queryset = Asistente.objects.all()
     serializer_class = AsistenteSerializer
-    filter_backends = [filters.SearchFilter]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["nombre"]
+    ordering = ["nombre"]
 
 class InscripcionViewSet(viewsets.ModelViewSet):
     queryset = Inscripcion.objects.select_related("evento", "asistente")
     serializer_class = InscripcionSerializer
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
     filterset_fields = ["evento", "asistente", "asistio"]
+    ordering = ["fecha_inscripcion"]
 
     @action(detail=True, methods=["post"], url_path="marcar-asistencia")
     def marcar_asistencia(self, request, pk=None):
