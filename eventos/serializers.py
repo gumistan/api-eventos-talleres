@@ -10,7 +10,7 @@ class EventoSerializer(serializers.ModelSerializer):
         fields = ["id", "nombre", "descripcion", "fecha", "lugar", "cupo", "cupos_disponibles"]
 
     def get_cupos_disponibles(self, obj):
-        return obj.cupo - obj.inscripciones.count()
+        return obj.cupo - len(obj.inscripciones.all())
         
     def validate_cupo(self, valor):
         if valor < 1:
@@ -34,7 +34,7 @@ class InscripcionSerializer(serializers.ModelSerializer):
     def validate_evento(self, valor):
         fecha = valor.fecha
         cupo = valor.cupo 
-        
+
         if self.instance is None or self.instance.evento != valor:
             if fecha < timezone.now():
                 raise serializers.ValidationError("No es posible inscribirse, el evento ya pasó")
