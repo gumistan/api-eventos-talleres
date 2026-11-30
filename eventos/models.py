@@ -13,12 +13,11 @@ class Evento(models.Model):
 
 class Asistente(models.Model):
     nombre = models.CharField(max_length=120)
-    codigo = models.CharField(max_length=20, unique=True)
     correo = models.EmailField(unique=True)
     programa = models.CharField(max_length=120)
 
     def __str__(self):
-        return f"{self.codigo} - {self.nombre}"
+        return self.correo
 
 class Inscripcion(models.Model):
     evento = models.ForeignKey(Evento, on_delete=models.PROTECT, related_name="inscripciones")

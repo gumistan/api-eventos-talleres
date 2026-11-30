@@ -20,7 +20,7 @@ class EventoSerializer(serializers.ModelSerializer):
 class AsistenteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Asistente
-        fields = ["id", "nombre", "codigo", "correo", "programa"]
+        fields = ["id", "nombre", "correo", "programa"]
 
 class InscripcionSerializer(serializers.ModelSerializer):
     evento_nombre = serializers.CharField(source="evento.nombre", read_only=True)

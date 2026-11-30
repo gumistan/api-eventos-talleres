@@ -42,9 +42,10 @@ class EventoViewSet(viewsets.ModelViewSet):
 class AsistenteViewSet(viewsets.ModelViewSet):
     queryset = Asistente.objects.all()
     serializer_class = AsistenteSerializer
-    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
-    search_fields = ["nombre"]
-    ordering = ["nombre"]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["nombre", "correo"]
+    ordering = ["nombre", "correo"]
+    filterset_fields = ["programa"]
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
