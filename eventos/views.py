@@ -1,7 +1,8 @@
-from rest_framework import viewsets, filters, status
+from rest_framework import viewsets, filters
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
+from django.db.models import ProtectedError
 
 from .models import Evento, Asistente, Inscripcion
 from .serializers import EventoSerializer, AsistenteSerializer, InscripcionSerializer
@@ -26,12 +27,36 @@ class EventoViewSet(viewsets.ModelViewSet):
         serializer = AsistenteSerializer(pagina, many=True)
         return self.get_paginated_response(serializer.data)
 
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        
+        try:
+            self.perform_destroy(instance)
+        except ProtectedError:
+            return Response({"detail": "No puede eliminarse este evento porque ya tiene inscripciones"}, status=409)
+        
+        return Response(status=204)
+         
+    
+
 class AsistenteViewSet(viewsets.ModelViewSet):
     queryset = Asistente.objects.all()
     serializer_class = AsistenteSerializer
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["nombre"]
     ordering = ["nombre"]
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+
+        try:
+            self.perform_destroy(instance)
+        except ProtectedError:
+            return Response({"detail": "No puede eliminarse este asistente porque ya tiene inscripciones a eventos"}, status=409)
+        
+        return Response(status=204)
+
+    
 
 class InscripcionViewSet(viewsets.ModelViewSet):
     queryset = Inscripcion.objects.select_related("evento", "asistente")
